@@ -12,6 +12,7 @@
   }
   h1 {
     color: #444;
+    margin-bottom: 10px;
   }
   #word {
     font-size: 2em;
@@ -27,22 +28,40 @@
   button {
     font-size: 1em;
     padding: 10px 20px;
-    margin: 10px;
+    margin: 8px;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: 0.2s;
   }
-  #showAnswer {
-    background-color: #4caf50;
-    color: white;
+  #showAnswer { background-color: #4caf50; color: white; }
+  #next { background-color: #2196f3; color: white; }
+  #dontKnow { background-color: #f44336; color: white; }
+  #reviewListBtn { background-color: #ff9800; color: white; }
+  button:hover { opacity: 0.85; }
+  #reviewList {
+    display: none;
+    margin-top: 30px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: left;
   }
-  #next {
-    background-color: #2196f3;
-    color: white;
+  .review-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;
   }
-  button:hover {
-    opacity: 0.85;
+  .delete-btn {
+    color: #f44336;
+    border: none;
+    background: none;
+    cursor: pointer;
   }
 </style>
 </head>
@@ -52,8 +71,14 @@
 <div id="word">クリックでスタート！</div>
 <div id="meaning"></div>
 
-<button id="showAnswer">答えを見る</button>
-<button id="next">次の問題</button>
+<div>
+  <button id="showAnswer">答えを見る</button>
+  <button id="dontKnow">わからない</button>
+  <button id="next">次の問題</button>
+</div>
+<button id="reviewListBtn">わからない単語リストを見る</button>
+
+<div id="reviewList"></div>
 
 <script>
 const words = [
@@ -98,6 +123,7 @@ const words = [
 
 let current = null;
 
+// --- 出題 ---
 function nextWord() {
   const index = Math.floor(Math.random() * words.length);
   current = words[index];
@@ -105,17 +131,72 @@ function nextWord() {
   document.getElementById("meaning").style.display = "none";
   document.getElementById("meaning").textContent = current[1];
 }
+nextWord();
 
+// --- 答えを見る ---
 document.getElementById("showAnswer").onclick = function() {
   document.getElementById("meaning").style.display = "block";
 };
 
+// --- 次の問題 ---
 document.getElementById("next").onclick = function() {
   nextWord();
 };
 
-// 初期表示で1問目を出す
-nextWord();
+// --- わからない（保存） ---
+document.getElementById("dontKnow").onclick = function() {
+  if (!current) return;
+  let stored = JSON.parse(localStorage.getItem("unknownWords") || "[]");
+  if (!stored.some(item => item[0] === current[0])) {
+    stored.push(current);
+    localStorage.setItem("unknownWords", JSON.stringify(stored));
+    alert("「" + current[0] + "」を復習リストに追加しました！");
+  } else {
+    alert("すでに復習リストに入っています。");
+  }
+};
+
+// --- 復習リストの表示 ---
+document.getElementById("reviewListBtn").onclick = function() {
+  const listDiv = document.getElementById("reviewList");
+  if (listDiv.style.display === "none" || listDiv.style.display === "") {
+    showReviewList();
+    listDiv.style.display = "block";
+    this.textContent = "閉じる";
+  } else {
+    listDiv.style.display = "none";
+    this.textContent = "わからない単語リストを見る";
+  }
+};
+
+function showReviewList() {
+  const listDiv = document.getElementById("reviewList");
+  let stored = JSON.parse(localStorage.getItem("unknownWords") || "[]");
+  if (stored.length === 0) {
+    listDiv.innerHTML = "<p>登録された単語はありません。</p>";
+    return;
+  }
+  listDiv.innerHTML = "<h3>復習リスト</h3>";
+  stored.forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "review-item";
+    div.innerHTML = `
+      <span><b>${item[0]}</b>：${item[1]}</span>
+      <button class="delete-btn" data-index="${i}">削除</button>
+    `;
+    listDiv.appendChild(div);
+  });
+
+  // 削除機能
+  document.querySelectorAll(".delete-btn").forEach(btn => {
+    btn.onclick = function() {
+      const i = this.dataset.index;
+      stored.splice(i, 1);
+      localStorage.setItem("unknownWords", JSON.stringify(stored));
+      showReviewList();
+    };
+  });
+}
 </script>
 
 </body>
