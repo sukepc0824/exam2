@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>古語クイズ</title>
+<style>
+  body {
+    font-family: "Hiragino Sans", "Meiryo", sans-serif;
+    text-align: center;
+    padding: 40px;
+    background: #f6f8fa;
+  }
+  h1 {
+    color: #444;
+  }
+  #word {
+    font-size: 2em;
+    margin: 30px 0;
+    color: #333;
+  }
+  #meaning {
+    font-size: 1.3em;
+    color: #006699;
+    margin: 20px 0;
+    display: none;
+  }
+  button {
+    font-size: 1em;
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  #showAnswer {
+    background-color: #4caf50;
+    color: white;
+  }
+  #next {
+    background-color: #2196f3;
+    color: white;
+  }
+  button:hover {
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+
+<h1>古語クイズ</h1>
+<div id="word">クリックでスタート！</div>
+<div id="meaning"></div>
+
+<button id="showAnswer">答えを見る</button>
+<button id="next">次の問題</button>
+
+<script>
+const words = [
+  ["まさなし", "よくない"],
+  ["ずちなし", "どうしようもない"],
+  ["くまなし", "暗いところがない・なんでも知っている"],
+  ["さうなし", "比べるものがない"],
+  ["をさをさし", "しっかりしている"],
+  ["あらまほし", "羨ましい"],
+  ["らうらうじ", "巧みだ・上品だ"],
+  ["うるせし", "賢い・巧みだ"],
+  ["はかばかし", "しっかりしている・はっきりしている"],
+  ["わく", "理解する"],
+  ["かこつ", "嘆く"],
+  ["かしこまる", "恐縮する"],
+  ["さはる", "差し支える・妨げられる"],
+  ["やつす", "質素にする・出家する"],
+  ["とぶらう", "訪ねる・見舞う・弔う"],
+  ["むすぶ", "できる・すくう"],
+  ["まねぶ", "まねる・伝える"],
+  ["ねぶ", "年をとる・大人びる"],
+  ["おきつ", "決めておく・指図する"],
+  ["うれふ", "訴える"],
+  ["まどふ", "迷う"],
+  ["たばかる", "工夫する・だます"],
+  ["すさぶ", "興じる・気の向くままにする"],
+  ["すまふ", "抵抗する・断る"],
+  ["あふ", "結婚する"],
+  ["しほたる", "涙を流す"],
+  ["かきくらす", "空を暗くする"],
+  ["もてなす", "振る舞う・取り扱う"],
+  ["あつかふ", "面倒を見る"],
+  ["あくがる", "さまよい出る・浮かれ歩く"],
+  ["すむ", "通う"],
+  ["やむ", "終わる"],
+  ["うつる", "色あせる"],
+  ["みいだす", "外を見る"],
+  ["ためらふ", "気持ちを沈める"],
+  ["やすらふ", "ためらう"],
+  ["かたらふ", "語り合う・交際する・説得する"]
+];
+
+let current = null;
+
+function nextWord() {
+  const index = Math.floor(Math.random() * words.length);
+  current = words[index];
+  document.getElementById("word").textContent = current[0];
+  document.getElementById("meaning").style.display = "none";
+  document.getElementById("meaning").textContent = current[1];
+}
+
+document.getElementById("showAnswer").onclick = function() {
+  document.getElementById("meaning").style.display = "block";
+};
+
+document.getElementById("next").onclick = function() {
+  nextWord();
+};
+
+// 初期表示で1問目を出す
+nextWord();
+</script>
+
+</body>
+</html>
